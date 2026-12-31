@@ -21,6 +21,30 @@
   cursor: pointer;
 }
 
+.header-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-mobile-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-mobile-title {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
 .header-spacer {
   flex: 1;
 }
@@ -77,14 +101,29 @@
   color: var(--text-primary);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .app-header {
     padding: 0 16px;
   }
   .header-menu-btn {
     display: flex;
   }
+  .header-mobile-brand {
+    display: flex;
+  }
   .header-logout-text {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-user-name {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header-actions {
+    gap: 8px;
   }
 }

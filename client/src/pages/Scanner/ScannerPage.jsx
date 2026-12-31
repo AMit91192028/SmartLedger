@@ -20,7 +20,6 @@ export default function ScannerPage() {
   const [files, setFiles] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [engine, setEngine] = useState('gemini');
-  const [keepScreenshots, setKeepScreenshots] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -59,7 +58,6 @@ export default function ScannerPage() {
       const formData = new FormData();
       files.forEach((f) => formData.append('screenshots', f));
       formData.append('engine', engine);
-      formData.append('keepScreenshots', String(keepScreenshots));
 
       const { data } = await api.post('/scanner/scan', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -165,9 +163,10 @@ export default function ScannerPage() {
         <div className="scanner-privacy-banner">
           <ShieldAlert size={18} />
           <div>
-            <strong>Privacy &amp; AI Disclosure:</strong> When using Google Gemini Vision, uploaded
-            screenshots are sent to Google&apos;s Gemini API for extraction. Temporary files are
-            deleted immediately after scanning unless you opt in to save them.
+            <strong>Privacy &amp; AI Disclosure:</strong> Uploaded screenshots are processed in
+            memory solely for text extraction and are <strong>never stored on the server</strong>.
+            When using Google Gemini Vision, the image is sent to Google&apos;s Gemini API for
+            extraction.
           </div>
         </div>
 
@@ -183,15 +182,6 @@ export default function ScannerPage() {
               <option value="tesseract">Tesseract.js (Local Offline OCR)</option>
             </select>
           </div>
-
-          <label className="checkbox-inline">
-            <input
-              type="checkbox"
-              checked={keepScreenshots}
-              onChange={(e) => setKeepScreenshots(e.target.checked)}
-            />
-            <span>Store screenshots permanently in my account</span>
-          </label>
 
           {engine === 'gemini' && (
             <label className="checkbox-inline">
@@ -266,7 +256,7 @@ export default function ScannerPage() {
           <div className="preview-header">
             <div>
               <h3 className="card-title" style={{ marginBottom: 4 }}>
-                Editable Extraction Preview ({extractedRows.length})
+                Review Extracted Transactions ({extractedRows.length})
               </h3>
               <p className="page-subtitle">
                 Verify all fields before saving. Pending, failed, or cancelled payments will not be deducted from your balance.
@@ -283,137 +273,146 @@ export default function ScannerPage() {
             </button>
           </div>
 
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Save</th>
-                  <th>Recipient *</th>
-                  <th>Amount (₹) *</th>
-                  <th>Type *</th>
-                  <th>Category</th>
-                  <th>Date *</th>
-                  <th>Status</th>
-                  <th>App</th>
-                  <th>Transaction ID</th>
-                </tr>
-              </thead>
-              <tbody>
-                {extractedRows.map((row, idx) => (
-                  <tr
-                    key={row.tempId || idx}
-                    className={row.needsReview ? 'row-needs-review' : ''}
-                  >
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={row.include}
-                        onChange={(e) => updateRow(idx, 'include', e.target.checked)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        className="form-input table-input"
-                        value={row.recipient || ''}
-                        placeholder="Required"
-                        onChange={(e) => updateRow(idx, 'recipient', e.target.value)}
-                      />
-                      {row.duplicate?.isDuplicate && (
-                        <div className="dup-warning">
-                          <AlertTriangle size={12} />
-                          <span>{row.duplicate.reason}</span>
-                        </div>
-                      )}
-                      {row.needsReview && (
-                        <div className="review-warning">Needs manual verification</div>
-                      )}
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        step="0.01"
-                        className="form-input table-input-sm"
-                        value={row.amount ?? ''}
-                        placeholder="0.00"
-                        onChange={(e) => updateRow(idx, 'amount', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <select
-                        className="form-select table-select"
-                        value={row.type || ''}
-                        onChange={(e) => updateRow(idx, 'type', e.target.value)}
-                      >
-                        <option value="">Select...</option>
-                        <option value="sent">Sent (Expense)</option>
-                        <option value="received">Received (Fund)</option>
-                      </select>
-                    </td>
-                    <td>
-                      <select
-                        className="form-select table-select"
-                        value={row.category}
-                        disabled={row.type === 'received'}
-                        onChange={(e) => updateRow(idx, 'category', e.target.value)}
-                      >
-                        {EXPENSE_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <input
-                        type="date"
-                        className="form-input table-input"
-                        value={row.dateInput}
-                        onChange={(e) => {
-                          updateRow(idx, 'dateInput', e.target.value);
-                          updateRow(idx, 'dateTime', new Date(e.target.value).toISOString());
-                        }}
-                      />
-                    </td>
-                    <td>
-                      <select
-                        className="form-select table-select"
-                        value={row.status}
-                        onChange={(e) => updateRow(idx, 'status', e.target.value)}
-                      >
-                        {TRANSACTION_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <select
-                        className="form-select table-select"
-                        value={row.appName}
-                        onChange={(e) => updateRow(idx, 'appName', e.target.value)}
-                      >
-                        {UPI_APPS.map((a) => (
-                          <option key={a} value={a}>
-                            {a}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        className="form-input table-input"
-                        value={row.transactionId || ''}
-                        placeholder="Optional UTR"
-                        onChange={(e) => updateRow(idx, 'transactionId', e.target.value)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="scanner-review-cards">
+            {extractedRows.map((row, idx) => (
+              <div
+                key={row.tempId || idx}
+                className={`scanner-review-card ${
+                  row.needsReview ? 'review-card-warning' : ''
+                } ${!row.include ? 'review-card-muted' : ''}`}
+              >
+                <div className="review-card-top">
+                  <label className="review-card-check">
+                    <input
+                      type="checkbox"
+                      checked={row.include}
+                      onChange={(e) => updateRow(idx, 'include', e.target.checked)}
+                    />
+                    <span>Include in save</span>
+                  </label>
+                  <div className="review-card-badges">
+                    {row.fileName && <span className="review-file-tag">{row.fileName}</span>}
+                    {row.needsReview && (
+                      <span className="review-badge-warn">Needs Verification</span>
+                    )}
+                    {row.duplicate?.isDuplicate && (
+                      <span className="review-badge-dup">
+                        <AlertTriangle size={12} />
+                        <span>{row.duplicate.reason}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label className="form-label">Recipient *</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={row.recipient || ''}
+                      placeholder="Required"
+                      onChange={(e) => updateRow(idx, 'recipient', e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Amount (₹) *</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      className="form-input"
+                      value={row.amount ?? ''}
+                      placeholder="0.00"
+                      onChange={(e) => updateRow(idx, 'amount', e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Type *</label>
+                    <select
+                      className="form-select"
+                      value={row.type || ''}
+                      onChange={(e) => updateRow(idx, 'type', e.target.value)}
+                    >
+                      <option value="">Select...</option>
+                      <option value="sent">Sent (Expense)</option>
+                      <option value="received">Received (Fund)</option>
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Category</label>
+                    <select
+                      className="form-select"
+                      value={row.category}
+                      disabled={row.type === 'received'}
+                      onChange={(e) => updateRow(idx, 'category', e.target.value)}
+                    >
+                      {EXPENSE_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Date *</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      value={row.dateInput}
+                      onChange={(e) => {
+                        updateRow(idx, 'dateInput', e.target.value);
+                        updateRow(idx, 'dateTime', new Date(e.target.value).toISOString());
+                      }}
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Status</label>
+                    <select
+                      className="form-select"
+                      value={row.status}
+                      onChange={(e) => updateRow(idx, 'status', e.target.value)}
+                    >
+                      {TRANSACTION_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">UPI App</label>
+                    <select
+                      className="form-select"
+                      value={row.appName}
+                      onChange={(e) => updateRow(idx, 'appName', e.target.value)}
+                    >
+                      {UPI_APPS.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label">Transaction ID / UTR</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={row.transactionId || ''}
+                      placeholder="Optional UTR"
+                      onChange={(e) => updateRow(idx, 'transactionId', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

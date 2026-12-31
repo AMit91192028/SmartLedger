@@ -1,14 +1,11 @@
-import path from 'path';
 import Transaction from '../models/Transaction.js';
 import Fund from '../models/Fund.js';
 import { extractWithGemini, extractWithTesseract } from '../services/ocrService.js';
 import { rupeesToPaise } from '../services/financeService.js';
 import { findDuplicateMatch } from '../services/duplicateService.js';
-import { removeFileSafe } from '../middleware/upload.js';
 
 export async function scanScreenshots(req, res, next) {
   const files = req.files || [];
-  const keepScreenshots = req.body.keepScreenshots === 'true';
   const engine = req.body.engine === 'tesseract' ? 'tesseract' : 'gemini';
 
   if (files.length === 0) {
@@ -28,19 +25,20 @@ export async function scanScreenshots(req, res, next) {
 
     const results = [];
 
-    for (const file of files) {
+    for (let fileIdx = 0; fileIdx < files.length; fileIdx += 1) {
+      const file = files[fileIdx];
       let extraction;
       try {
         if (engine === 'gemini') {
-          extraction = await extractWithGemini(file.path, file.mimetype);
+          extraction = await extractWithGemini(file.buffer, file.mimetype);
         } else {
-          extraction = await extractWithTesseract(file.path);
+          extraction = await extractWithTesseract(file.buffer);
         }
       } catch (err) {
         if (engine === 'gemini') {
           // Fallback to local Tesseract OCR if Gemini fails or key is missing
           try {
-            extraction = await extractWithTesseract(file.path);
+            extraction = await extractWithTesseract(file.buffer);
             extraction.fallbackReason = err.message;
           } catch (fallbackErr) {
             extraction = {
@@ -56,11 +54,6 @@ export async function scanScreenshots(req, res, next) {
             transactions: [],
           };
         }
-      }
-
-      const screenshotUrl = keepScreenshots ? `/uploads/${path.basename(file.path)}` : '';
-      if (!keepScreenshots) {
-        removeFileSafe(file.path);
       }
 
       const enrichedTransactions = (extraction.transactions || []).map((item, idx) => {
@@ -83,9 +76,9 @@ export async function scanScreenshots(req, res, next) {
         }
 
         return {
-          tempId: `${file.filename}-${idx}`,
+          tempId: `${fileIdx}-${file.originalname}-${idx}`,
           ...item,
-          screenshotUrl,
+          screenshotUrl: '',
           duplicate,
         };
       });
@@ -104,9 +97,6 @@ export async function scanScreenshots(req, res, next) {
       results,
     });
   } catch (err) {
-    if (!keepScreenshots) {
-      files.forEach((f) => removeFileSafe(f.path));
-    }
     next(err);
   }
 }

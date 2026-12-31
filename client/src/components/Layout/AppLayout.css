@@ -18,11 +18,23 @@
   margin: 0 auto;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .app-main {
     margin-left: 0;
   }
   .app-content {
     padding: 18px 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    padding: 16px 14px 88px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-content {
+    padding: 14px 12px 88px;
   }
 }

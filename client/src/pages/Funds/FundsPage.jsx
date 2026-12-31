@@ -274,57 +274,99 @@ export default function FundsPage() {
             description="Add your first fund entry above to start tracking your available balance."
           />
         ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Source</th>
-                  <th>Received From</th>
-                  <th>Method</th>
-                  <th>Description</th>
-                  <th className="text-right">Amount</th>
-                  <th className="text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {funds.map((f) => (
-                  <tr key={f._id}>
-                    <td>{formatDate(f.date)}</td>
-                    <td>
-                      <strong>{f.source}</strong>
-                    </td>
-                    <td>{f.receivedFrom}</td>
-                    <td>{f.paymentMethod}</td>
-                    <td>{f.description || '—'}</td>
-                    <td className="text-right amount-income">
-                      +{formatINRFromPaise(f.amountPaise)}
-                    </td>
-                    <td className="text-right">
-                      <div className="row-actions">
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => startEdit(f)}
-                          title="Edit"
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => setDeleteTarget(f)}
-                          title="Delete"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="table-wrapper desktop-table-view">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Source</th>
+                    <th>Received From</th>
+                    <th>Method</th>
+                    <th>Description</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {funds.map((f) => (
+                    <tr key={f._id}>
+                      <td>{formatDate(f.date)}</td>
+                      <td>
+                        <strong>{f.source}</strong>
+                      </td>
+                      <td>{f.receivedFrom}</td>
+                      <td>{f.paymentMethod}</td>
+                      <td>{f.description || '—'}</td>
+                      <td className="text-right amount-income">
+                        +{formatINRFromPaise(f.amountPaise)}
+                      </td>
+                      <td className="text-right">
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => startEdit(f)}
+                            title="Edit"
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setDeleteTarget(f)}
+                            title="Delete"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-card-list">
+              {funds.map((f) => (
+                <div key={f._id} className="tx-mobile-card">
+                  <div className="tx-mobile-left">
+                    <div className="tx-mobile-title">{f.source}</div>
+                    <div className="tx-mobile-meta">
+                      <span>{f.receivedFrom}</span>
+                      <span>•</span>
+                      <span>{formatDate(f.date)}</span>
+                      <span>•</span>
+                      <span>{f.paymentMethod}</span>
+                    </div>
+                  </div>
+                  <div className="tx-mobile-right">
+                    <div className="tx-mobile-amount amount-income">
+                      +{formatINRFromPaise(f.amountPaise)}
+                    </div>
+                    <div className="tx-mobile-actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => startEdit(f)}
+                        title="Edit"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setDeleteTarget(f)}
+                        title="Delete"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

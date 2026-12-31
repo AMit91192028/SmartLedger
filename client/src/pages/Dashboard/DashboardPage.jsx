@@ -5,10 +5,13 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   TrendingUp,
-  Scale,
   Receipt,
   ScanLine,
   Plus,
+  FileText,
+  Eye,
+  EyeOff,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -24,6 +27,7 @@ import {
   Legend,
 } from 'recharts';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import SummaryCard from '../../components/Common/SummaryCard';
 import LoadingSpinner from '../../components/Common/LoadingSpinner';
@@ -34,9 +38,11 @@ import { CHART_COLORS } from '../../utils/constants';
 import './DashboardPage.css';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [hideBalance, setHideBalance] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -74,68 +80,113 @@ export default function DashboardPage() {
     value: paiseToRupees(c.amountPaise),
   }));
 
+  const maskVal = (formatted) => (hideBalance ? '₹ ••••••' : formatted);
+
   return (
     <div className="dashboard-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Financial Dashboard</h1>
+          <h1 className="page-title">
+            Welcome back{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+          </h1>
           <p className="page-subtitle">
-            Real-time overview of your funds, expenses, and investment outflows
+            Your real-time balance, UPI outflows, and investment snapshot
           </p>
-        </div>
-        <div className="dashboard-quick-actions">
-          <Link to="/funds" className="btn btn-secondary">
-            <Plus size={16} />
-            <span>Add Funds</span>
-          </Link>
-          <Link to="/expenses" className="btn btn-secondary">
-            <Plus size={16} />
-            <span>Add Expense</span>
-          </Link>
-          <Link to="/scanner" className="btn btn-primary">
-            <ScanLine size={16} />
-            <span>Scan UPI</span>
-          </Link>
         </div>
       </div>
 
+      {/* Hero Wallet / Check Balance Card (GPay & Paytm inspired) */}
+      <section className="balance-hero-card">
+        <div className="balance-hero-top">
+          <div className="balance-hero-main">
+            <div className="balance-hero-label-row">
+              <span className="balance-hero-label">Available Remaining Balance</span>
+              <button
+                type="button"
+                className="balance-eye-btn"
+                onClick={() => setHideBalance((prev) => !prev)}
+                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                title={hideBalance ? 'Show balance' : 'Hide balance'}
+              >
+                {hideBalance ? <Eye size={16} /> : <EyeOff size={16} />}
+                <span>{hideBalance ? 'Show' : 'Hide'}</span>
+              </button>
+            </div>
+            <div className="balance-hero-amount">
+              {maskVal(formatINRFromPaise(summary.remainingBalancePaise))}
+            </div>
+            <div className="balance-hero-status">
+              <ShieldCheck size={15} />
+              <span>
+                {summary.remainingBalancePaise >= 0
+                  ? `${(100 - clampedUtil).toFixed(1)}% of funds available`
+                  : 'Outflows exceed available funds'}
+              </span>
+            </div>
+          </div>
+
+          <div className="balance-hero-actions">
+            <Link to="/scanner" className="hero-action-btn hero-action-primary">
+              <ScanLine size={18} />
+              <span>Scan UPI</span>
+            </Link>
+            <Link to="/funds" className="hero-action-btn">
+              <Plus size={18} />
+              <span>Add Money</span>
+            </Link>
+            <Link to="/expenses" className="hero-action-btn">
+              <ArrowUpCircle size={18} />
+              <span>Add Expense</span>
+            </Link>
+            <Link to="/bills/new" className="hero-action-btn">
+              <FileText size={18} />
+              <span>Create Bill</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="balance-hero-util">
+          <div className="utilization-header">
+            <span className="utilization-caption">
+              Spent {maskVal(formatINRFromPaise(summary.totalOutflowsPaise))} of{' '}
+              {maskVal(formatINRFromPaise(summary.totalFundsPaise))}
+            </span>
+            <span className="utilization-percent">{summary.utilizationPercent}% used</span>
+          </div>
+          <div className="utilization-track">
+            <div
+              className={`utilization-fill ${
+                summary.utilizationPercent > 90
+                  ? 'danger'
+                  : summary.utilizationPercent > 70
+                    ? 'warning'
+                    : 'healthy'
+              }`}
+              style={{ width: `${clampedUtil}%` }}
+            />
+          </div>
+        </div>
+      </section>
+
       <div className="summary-grid">
         <SummaryCard
-          title="Total Available Funds"
-          value={formatINRFromPaise(summary.totalFundsPaise)}
-          subtitle={`From ${summary.totalFundsCount} fund entries`}
-          icon={Wallet}
-          tone="income"
-        />
-        <SummaryCard
           title="Total Funds Added"
-          value={formatINRFromPaise(summary.totalFundsPaise)}
-          subtitle="Confirmed incoming inflows"
+          value={maskVal(formatINRFromPaise(summary.totalFundsPaise))}
+          subtitle={`${summary.totalFundsCount} fund entries`}
           icon={ArrowDownCircle}
           tone="income"
         />
         <SummaryCard
           title="Total Money Spent"
-          value={formatINRFromPaise(summary.totalOutflowsPaise)}
-          subtitle="Expenses + investments (counted once)"
-          icon={ArrowUpCircle}
+          value={maskVal(formatINRFromPaise(summary.totalOutflowsPaise))}
+          subtitle="Expenses + investments"
+          icon={Wallet}
           tone="expense"
         />
         <SummaryCard
-          title="Remaining Balance"
-          value={formatINRFromPaise(summary.remainingBalancePaise)}
-          subtitle={
-            summary.remainingBalancePaise >= 0
-              ? 'Healthy positive balance'
-              : 'Outflows exceed available funds'
-          }
-          icon={Scale}
-          tone={summary.remainingBalancePaise >= 0 ? 'primary' : 'expense'}
-        />
-        <SummaryCard
           title="Total Investments"
-          value={formatINRFromPaise(summary.totalInvestmentsPaise)}
-          subtitle="Included once in total spent"
+          value={maskVal(formatINRFromPaise(summary.totalInvestmentsPaise))}
+          subtitle="Counted once in spent"
           icon={TrendingUp}
           tone="investment"
         />
@@ -146,33 +197,6 @@ export default function DashboardPage() {
           icon={Receipt}
           tone="neutral"
         />
-      </div>
-
-      <div className="card utilization-card">
-        <div className="utilization-header">
-          <div>
-            <h3 className="card-title" style={{ marginBottom: 4 }}>
-              Available Funds Utilization
-            </h3>
-            <span className="utilization-caption">
-              {formatINRFromPaise(summary.totalOutflowsPaise)} spent of{' '}
-              {formatINRFromPaise(summary.totalFundsPaise)}
-            </span>
-          </div>
-          <span className="utilization-percent">{summary.utilizationPercent}%</span>
-        </div>
-        <div className="utilization-track">
-          <div
-            className={`utilization-fill ${
-              summary.utilizationPercent > 90
-                ? 'danger'
-                : summary.utilizationPercent > 70
-                  ? 'warning'
-                  : 'healthy'
-            }`}
-            style={{ width: `${clampedUtil}%` }}
-          />
-        </div>
       </div>
 
       <div className="charts-grid">
@@ -262,42 +286,73 @@ export default function DashboardPage() {
             description="Your latest expenses and investments will appear here."
           />
         ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Recipient</th>
-                  <th>Category</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                  <th className="text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentTransactions.map((tx) => (
-                  <tr key={tx._id}>
-                    <td>{formatDate(tx.date)}</td>
-                    <td>{tx.recipient}</td>
-                    <td>{tx.category}</td>
-                    <td>{tx.paymentMethod}</td>
-                    <td>
-                      <StatusBadge status={tx.status} />
-                    </td>
-                    <td
-                      className={`text-right ${
+          <>
+            <div className="table-wrapper desktop-table-view">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Recipient</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th className="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentTransactions.map((tx) => (
+                    <tr key={tx._id}>
+                      <td>{formatDate(tx.date)}</td>
+                      <td>{tx.recipient}</td>
+                      <td>{tx.category}</td>
+                      <td>{tx.paymentMethod}</td>
+                      <td>
+                        <StatusBadge status={tx.status} />
+                      </td>
+                      <td
+                        className={`text-right ${
+                          tx.category === 'Investment'
+                            ? 'amount-investment'
+                            : 'amount-expense'
+                        }`}
+                      >
+                        -{formatINRFromPaise(tx.amountPaise)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-card-list">
+              {recentTransactions.map((tx) => (
+                <div key={tx._id} className="tx-mobile-card">
+                  <div className="tx-mobile-left">
+                    <div className="tx-mobile-title">{tx.recipient}</div>
+                    <div className="tx-mobile-meta">
+                      <span>{formatDate(tx.date)}</span>
+                      <span>•</span>
+                      <span>{tx.category}</span>
+                      <span>•</span>
+                      <span>{tx.paymentMethod}</span>
+                    </div>
+                  </div>
+                  <div className="tx-mobile-right">
+                    <div
+                      className={`tx-mobile-amount ${
                         tx.category === 'Investment'
                           ? 'amount-investment'
                           : 'amount-expense'
                       }`}
                     >
                       -{formatINRFromPaise(tx.amountPaise)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                    <StatusBadge status={tx.status} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -258,35 +258,68 @@ export default function InvestmentsPage() {
             description="Expenses categorized as Investment also appear here automatically."
           />
         ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Platform / Asset</th>
-                  <th>Method</th>
-                  <th>Notes</th>
-                  <th>Status</th>
-                  <th className="text-right">Amount</th>
-                  <th className="text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {investments.map((tx) => (
-                  <tr key={tx._id}>
-                    <td>{formatDate(tx.date)}</td>
-                    <td>
-                      <strong>{tx.recipient}</strong>
-                    </td>
-                    <td>{tx.paymentMethod}</td>
-                    <td>{tx.description || '—'}</td>
-                    <td>
-                      <StatusBadge status={tx.status} />
-                    </td>
-                    <td className="text-right amount-investment">
+          <>
+            <div className="table-wrapper desktop-table-view">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Platform / Asset</th>
+                    <th>Method</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {investments.map((tx) => (
+                    <tr key={tx._id}>
+                      <td>{formatDate(tx.date)}</td>
+                      <td>
+                        <strong>{tx.recipient}</strong>
+                      </td>
+                      <td>{tx.paymentMethod}</td>
+                      <td>{tx.description || '—'}</td>
+                      <td>
+                        <StatusBadge status={tx.status} />
+                      </td>
+                      <td className="text-right amount-investment">
+                        -{formatINRFromPaise(tx.amountPaise)}
+                      </td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => setDeleteTarget(tx)}
+                          title="Delete"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-card-list">
+              {investments.map((tx) => (
+                <div key={tx._id} className="tx-mobile-card">
+                  <div className="tx-mobile-left">
+                    <div className="tx-mobile-title">{tx.recipient}</div>
+                    <div className="tx-mobile-meta">
+                      <span>{formatDate(tx.date)}</span>
+                      <span>•</span>
+                      <span>{tx.paymentMethod}</span>
+                    </div>
+                  </div>
+                  <div className="tx-mobile-right">
+                    <div className="tx-mobile-amount amount-investment">
                       -{formatINRFromPaise(tx.amountPaise)}
-                    </td>
-                    <td className="text-right">
+                    </div>
+                    <StatusBadge status={tx.status} />
+                    <div className="tx-mobile-actions">
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
@@ -295,12 +328,12 @@ export default function InvestmentsPage() {
                       >
                         <Trash2 size={15} />
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

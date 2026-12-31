@@ -165,50 +165,94 @@ export default function TransactionsPage() {
             description="Try clearing your filters or record a new expense."
           />
         ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Recipient</th>
-                  <th>Category</th>
-                  <th>Method</th>
-                  <th>Origin</th>
-                  <th>Status</th>
-                  <th className="text-right">Amount</th>
-                  <th className="text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((tx) => (
-                  <tr key={tx._id}>
-                    <td>{formatDate(tx.date)}</td>
-                    <td>
-                      <strong>{tx.recipient}</strong>
-                      {tx.transactionId && (
-                        <div className="tx-id-sub">UTR: {tx.transactionId}</div>
-                      )}
-                    </td>
-                    <td>{tx.category}</td>
-                    <td>{tx.paymentMethod}</td>
-                    <td>
+          <>
+            <div className="table-wrapper desktop-table-view">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Recipient</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Origin</th>
+                    <th>Status</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((tx) => (
+                    <tr key={tx._id}>
+                      <td>{formatDate(tx.date)}</td>
+                      <td>
+                        <strong>{tx.recipient}</strong>
+                        {tx.transactionId && (
+                          <div className="tx-id-sub">UTR: {tx.transactionId}</div>
+                        )}
+                      </td>
+                      <td>{tx.category}</td>
+                      <td>{tx.paymentMethod}</td>
+                      <td>
+                        <span className="origin-tag">
+                          {tx.origin === 'ai_scanner' ? 'AI Scanner' : 'Manual'}
+                        </span>
+                      </td>
+                      <td>
+                        <StatusBadge status={tx.status} />
+                      </td>
+                      <td
+                        className={`text-right ${
+                          tx.category === 'Investment'
+                            ? 'amount-investment'
+                            : 'amount-expense'
+                        }`}
+                      >
+                        -{formatINRFromPaise(tx.amountPaise)}
+                      </td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => setDeleteTarget(tx)}
+                          title="Delete"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-card-list">
+              {transactions.map((tx) => (
+                <div key={tx._id} className="tx-mobile-card">
+                  <div className="tx-mobile-left">
+                    <div className="tx-mobile-title">{tx.recipient}</div>
+                    <div className="tx-mobile-meta">
+                      <span>{formatDate(tx.date)}</span>
+                      <span>•</span>
+                      <span>{tx.category}</span>
+                      <span>•</span>
+                      <span>{tx.paymentMethod}</span>
                       <span className="origin-tag">
-                        {tx.origin === 'ai_scanner' ? 'AI Scanner' : 'Manual'}
+                        {tx.origin === 'ai_scanner' ? 'AI' : 'Manual'}
                       </span>
-                    </td>
-                    <td>
-                      <StatusBadge status={tx.status} />
-                    </td>
-                    <td
-                      className={`text-right ${
+                    </div>
+                  </div>
+                  <div className="tx-mobile-right">
+                    <div
+                      className={`tx-mobile-amount ${
                         tx.category === 'Investment'
                           ? 'amount-investment'
                           : 'amount-expense'
                       }`}
                     >
                       -{formatINRFromPaise(tx.amountPaise)}
-                    </td>
-                    <td className="text-right">
+                    </div>
+                    <StatusBadge status={tx.status} />
+                    <div className="tx-mobile-actions">
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
@@ -217,12 +261,12 @@ export default function TransactionsPage() {
                       >
                         <Trash2 size={15} />
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

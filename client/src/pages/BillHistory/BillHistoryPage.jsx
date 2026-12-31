@@ -39,7 +39,11 @@ export default function BillHistoryPage() {
 
   const handleDownloadPdf = async () => {
     if (!previewRef.current || !activeBill) return;
-    const canvas = await html2canvas(previewRef.current, { scale: 2, backgroundColor: '#ffffff' });
+    const canvas = await html2canvas(previewRef.current, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      windowWidth: 1024,
+    });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'mm', 'a4');
     const w = pdf.internal.pageSize.getWidth();

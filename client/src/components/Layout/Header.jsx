@@ -1,4 +1,4 @@
-import { Menu, Sun, Moon, LogOut, User as UserIcon } from 'lucide-react';
+import { Menu, Sun, Moon, LogOut, User as UserIcon, IndianRupee } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import './Header.css';
@@ -17,6 +17,13 @@ export default function Header({ onMenuClick }) {
       >
         <Menu size={20} />
       </button>
+
+      <div className="header-mobile-brand">
+        <span className="header-mobile-logo">
+          <IndianRupee size={15} />
+        </span>
+        <span className="header-mobile-title">SmartLedger</span>
+      </div>
 
       <div className="header-spacer" />
 

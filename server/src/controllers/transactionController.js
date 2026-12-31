@@ -1,8 +1,6 @@
-import path from 'path';
 import Transaction from '../models/Transaction.js';
 import { rupeesToPaise } from '../services/financeService.js';
 import { checkUserDuplicate } from '../services/duplicateService.js';
-import { removeFileSafe } from '../middleware/upload.js';
 
 export async function listTransactions(req, res, next) {
   try {
@@ -54,14 +52,12 @@ export async function createTransaction(req, res, next) {
     } = req.body;
 
     if (!recipient || !amount || !date || !category) {
-      if (req.file) removeFileSafe(req.file.path);
       return res.status(400).json({ message: 'Recipient, amount, date, and category are required.' });
     }
 
     const amountPaise = rupeesToPaise(amount);
     const parsedDate = new Date(date);
     if (Number.isNaN(parsedDate.getTime())) {
-      if (req.file) removeFileSafe(req.file.path);
       return res.status(400).json({ message: 'Invalid transaction date.' });
     }
 
@@ -73,14 +69,11 @@ export async function createTransaction(req, res, next) {
     });
 
     if (dup.isDuplicate && req.body.allowDuplicate !== 'true') {
-      if (req.file) removeFileSafe(req.file.path);
       return res.status(409).json({
         message: `Duplicate transaction detected: ${dup.reason}`,
         duplicate: dup,
       });
     }
-
-    const screenshotUrl = req.file ? `/uploads/${path.basename(req.file.path)}` : '';
 
     const transaction = await Transaction.create({
       userId: req.user._id,
@@ -91,14 +84,13 @@ export async function createTransaction(req, res, next) {
       paymentMethod: paymentMethod || 'UPI',
       transactionId: transactionId ? transactionId.trim() : '',
       description: description ? description.trim() : '',
-      screenshotUrl,
+      screenshotUrl: '',
       status: status || 'completed',
       origin: 'manual',
     });
 
     res.status(201).json({ transaction });
   } catch (err) {
-    if (req.file) removeFileSafe(req.file.path);
     next(err);
   }
 }
@@ -107,7 +99,6 @@ export async function updateTransaction(req, res, next) {
   try {
     const existing = await Transaction.findOne({ _id: req.params.id, userId: req.user._id });
     if (!existing) {
-      if (req.file) removeFileSafe(req.file.path);
       return res.status(404).json({ message: 'Transaction not found.' });
     }
 
@@ -127,7 +118,6 @@ export async function updateTransaction(req, res, next) {
     if (date !== undefined) {
       const d = new Date(date);
       if (Number.isNaN(d.getTime())) {
-        if (req.file) removeFileSafe(req.file.path);
         return res.status(400).json({ message: 'Invalid date.' });
       }
       existing.date = d;
@@ -138,14 +128,9 @@ export async function updateTransaction(req, res, next) {
     if (description !== undefined) existing.description = description.trim();
     if (status !== undefined) existing.status = status;
 
-    if (req.file) {
-      existing.screenshotUrl = `/uploads/${path.basename(req.file.path)}`;
-    }
-
     await existing.save();
     res.json({ transaction: existing });
   } catch (err) {
-    if (req.file) removeFileSafe(req.file.path);
     next(err);
   }
 }

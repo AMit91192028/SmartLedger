@@ -26,6 +26,7 @@ export default function BillGeneratorPage() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [exporting, setExporting] = useState('');
   const [generatedBill, setGeneratedBill] = useState(null);
 
   const [form, setForm] = useState({
@@ -88,30 +89,46 @@ export default function BillGeneratorPage() {
 
   const downloadPng = async () => {
     if (!billRef.current || !generatedBill) return;
+    setExporting('png');
     try {
-      const canvas = await html2canvas(billRef.current, { scale: 2, backgroundColor: '#ffffff' });
+      const canvas = await html2canvas(billRef.current, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        windowWidth: 1024,
+      });
       const url = canvas.toDataURL('image/png');
       const link = document.createElement('a');
       link.href = url;
       link.download = `${generatedBill.billNumber}.png`;
       link.click();
+      toast.success('High-quality PNG downloaded.');
     } catch {
       toast.error('Failed to export PNG.');
+    } finally {
+      setExporting('');
     }
   };
 
   const downloadPdf = async () => {
     if (!billRef.current || !generatedBill) return;
+    setExporting('pdf');
     try {
-      const canvas = await html2canvas(billRef.current, { scale: 2, backgroundColor: '#ffffff' });
+      const canvas = await html2canvas(billRef.current, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        windowWidth: 1024,
+      });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`${generatedBill.billNumber}.pdf`);
+      toast.success('PDF statement downloaded.');
     } catch {
       toast.error('Failed to export PDF.');
+    } finally {
+      setExporting('');
     }
   };
 
@@ -248,8 +265,26 @@ export default function BillGeneratorPage() {
 
           {form.filterType === 'selected' && (
             <div className="selected-tx-box">
-              <div className="selected-tx-title">
-                Select Transactions ({selectedIds.length} selected)
+              <div className="selected-tx-header">
+                <div className="selected-tx-title">
+                  Select Transactions ({selectedIds.length} of {transactions.length} selected)
+                </div>
+                <div className="selected-tx-controls">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setSelectedIds(transactions.map((t) => t._id))}
+                  >
+                    Select All
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setSelectedIds([])}
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
               <div className="selected-tx-list">
                 {transactions.map((tx) => (
@@ -281,13 +316,23 @@ export default function BillGeneratorPage() {
       {generatedBill && (
         <div className="bill-output-section">
           <div className="bill-toolbar no-print">
-            <button type="button" className="btn btn-primary" onClick={downloadPdf}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={downloadPdf}
+              disabled={Boolean(exporting)}
+            >
               <Download size={16} />
-              <span>Download PDF</span>
+              <span>{exporting === 'pdf' ? 'Exporting PDF...' : 'Download PDF'}</span>
             </button>
-            <button type="button" className="btn btn-secondary" onClick={downloadPng}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={downloadPng}
+              disabled={Boolean(exporting)}
+            >
               <ImageIcon size={16} />
-              <span>Download PNG</span>
+              <span>{exporting === 'png' ? 'Exporting PNG...' : 'Download PNG'}</span>
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
               <Printer size={16} />

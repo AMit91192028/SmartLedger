@@ -1,4 +1,3 @@
-import fs from 'fs';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Tesseract from 'tesseract.js';
 
@@ -73,9 +72,9 @@ function sanitizeExtractedItem(item) {
 }
 
 /**
- * Extract transactions from an image file using Google Gemini Vision API.
+ * Extract transactions from an in-memory image buffer using Google Gemini Vision API.
  */
-export async function extractWithGemini(filePath, mimeType) {
+export async function extractWithGemini(imageBuffer, mimeType) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'your_google_gemini_api_key_here') {
     const err = new Error('GEMINI_API_KEY is not configured on the server.');
@@ -87,7 +86,7 @@ export async function extractWithGemini(filePath, mimeType) {
   const modelName = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
   const model = genAI.getGenerativeModel({ model: modelName });
 
-  const imageBytes = fs.readFileSync(filePath).toString('base64');
+  const imageBytes = imageBuffer.toString('base64');
 
   const result = await model.generateContent([
     GEMINI_EXTRACTION_PROMPT,
@@ -200,10 +199,10 @@ export function parseOcrTextToTransactions(rawText) {
 }
 
 /**
- * Extract transactions from an image file using local Tesseract.js OCR.
+ * Extract transactions from an in-memory image buffer using local Tesseract.js OCR.
  */
-export async function extractWithTesseract(filePath) {
-  const { data } = await Tesseract.recognize(filePath, 'eng');
+export async function extractWithTesseract(imageBuffer) {
+  const { data } = await Tesseract.recognize(imageBuffer, 'eng');
   const rawText = data?.text || '';
   const transactions = parseOcrTextToTransactions(rawText);
   return {

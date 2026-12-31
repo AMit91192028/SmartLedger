@@ -77,7 +77,11 @@ textarea {
   border: 1px solid transparent;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -129,7 +133,7 @@ textarea {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 16px;
 }
 
@@ -171,7 +175,9 @@ textarea {
 
 .table-wrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
@@ -203,6 +209,13 @@ textarea {
   background: var(--bg-hover);
 }
 
+.amount-income,
+.amount-expense,
+.amount-investment,
+.data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
 .amount-income {
   color: var(--color-income);
   font-weight: 600;
@@ -224,6 +237,108 @@ textarea {
   gap: 12px;
   align-items: flex-end;
   margin-bottom: 18px;
+}
+
+.mobile-card-list {
+  display: none;
+}
+
+.desktop-table-view {
+  display: block;
+}
+
+.tx-mobile-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tx-mobile-card:last-child {
+  border-bottom: none;
+}
+
+.tx-mobile-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.tx-mobile-title {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+  word-break: break-word;
+}
+
+.tx-mobile-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tx-mobile-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.tx-mobile-amount {
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-mobile-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .desktop-table-view {
+    display: none;
+  }
+  .mobile-card-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .page-header {
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  .page-title {
+    font-size: 1.28rem;
+  }
+  .card {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-bar .form-field {
+    width: 100%;
+    min-width: 0;
+  }
+  .btn {
+    min-height: 40px;
+  }
+  .form-input,
+  .form-select,
+  .form-textarea {
+    min-height: 40px;
+    font-size: 16px;
+  }
 }
 
 @media print {

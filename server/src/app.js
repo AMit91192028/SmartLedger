@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { getUploadDir } from './middleware/upload.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import fundRoutes from './routes/fundRoutes.js';
@@ -35,8 +34,6 @@ const authLimiter = rateLimit({
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'SmartLedger API' });
 });
-
-app.use('/uploads', express.static(getUploadDir()));
 
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/funds', fundRoutes);

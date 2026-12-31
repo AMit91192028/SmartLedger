@@ -342,68 +342,117 @@ export default function ExpensesPage() {
             description="Add an expense above or adjust your search filters."
           />
         ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Recipient</th>
-                  <th>Category</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                  <th className="text-right">Amount</th>
-                  <th className="text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((tx) => (
-                  <tr key={tx._id}>
-                    <td>{formatDate(tx.date)}</td>
-                    <td>
-                      <strong>{tx.recipient}</strong>
-                      {tx.transactionId && (
-                        <div className="tx-subtext">ID: {tx.transactionId}</div>
-                      )}
-                    </td>
-                    <td>{tx.category}</td>
-                    <td>{tx.paymentMethod}</td>
-                    <td>
-                      <StatusBadge status={tx.status} />
-                    </td>
-                    <td
-                      className={`text-right ${
+          <>
+            <div className="table-wrapper desktop-table-view">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Recipient</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((tx) => (
+                    <tr key={tx._id}>
+                      <td>{formatDate(tx.date)}</td>
+                      <td>
+                        <strong>{tx.recipient}</strong>
+                        {tx.transactionId && (
+                          <div className="tx-subtext">ID: {tx.transactionId}</div>
+                        )}
+                      </td>
+                      <td>{tx.category}</td>
+                      <td>{tx.paymentMethod}</td>
+                      <td>
+                        <StatusBadge status={tx.status} />
+                      </td>
+                      <td
+                        className={`text-right ${
+                          tx.category === 'Investment'
+                            ? 'amount-investment'
+                            : 'amount-expense'
+                        }`}
+                      >
+                        -{formatINRFromPaise(tx.amountPaise)}
+                      </td>
+                      <td className="text-right">
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => startEdit(tx)}
+                            title="Edit"
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setDeleteTarget(tx)}
+                            title="Delete"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-card-list">
+              {transactions.map((tx) => (
+                <div key={tx._id} className="tx-mobile-card">
+                  <div className="tx-mobile-left">
+                    <div className="tx-mobile-title">{tx.recipient}</div>
+                    <div className="tx-mobile-meta">
+                      <span>{formatDate(tx.date)}</span>
+                      <span>•</span>
+                      <span>{tx.category}</span>
+                      <span>•</span>
+                      <span>{tx.paymentMethod}</span>
+                    </div>
+                  </div>
+                  <div className="tx-mobile-right">
+                    <div
+                      className={`tx-mobile-amount ${
                         tx.category === 'Investment'
                           ? 'amount-investment'
                           : 'amount-expense'
                       }`}
                     >
                       -{formatINRFromPaise(tx.amountPaise)}
-                    </td>
-                    <td className="text-right">
-                      <div className="row-actions">
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => startEdit(tx)}
-                          title="Edit"
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => setDeleteTarget(tx)}
-                          title="Delete"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                    <StatusBadge status={tx.status} />
+                    <div className="tx-mobile-actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => startEdit(tx)}
+                        title="Edit"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setDeleteTarget(tx)}
+                        title="Delete"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
