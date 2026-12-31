@@ -1,0 +1,72 @@
+.bill-history-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.bill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bill-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-alt);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.bill-list-item.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.bill-list-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bill-list-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.bill-list-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bill-list-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.bill-list-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.bill-history-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 960px) {
+  .bill-history-layout {
+    grid-template-columns: 1fr;
+  }
+}

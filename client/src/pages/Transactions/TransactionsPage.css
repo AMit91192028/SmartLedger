@@ -1,0 +1,18 @@
+.tx-search-field {
+  flex: 1;
+  min-width: 210px;
+}
+
+.tx-id-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.origin-tag {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}

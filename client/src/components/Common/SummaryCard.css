@@ -1,0 +1,69 @@
+.summary-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.summary-card-title {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.summary-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-card-icon.tone-income {
+  background: var(--color-income-soft);
+  color: var(--color-income);
+}
+
+.summary-card-icon.tone-expense {
+  background: var(--color-expense-soft);
+  color: var(--color-expense);
+}
+
+.summary-card-icon.tone-investment {
+  background: var(--color-investment-soft);
+  color: var(--color-investment);
+}
+
+.summary-card-icon.tone-primary {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.summary-card-icon.tone-neutral {
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+
+.summary-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.summary-card-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
