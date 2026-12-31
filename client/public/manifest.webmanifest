@@ -1,6 +1,6 @@
 {
-  "name": "SmartLedger — Expense & Investment",
-  "short_name": "SmartLedger",
+  "name": "AmitLedger — Smart Expense & Investment",
+  "short_name": "AmitLedger",
   "description": "Smart Expense, Investment, UPI Scanner, and Bill Management System",
   "start_url": "/",
   "scope": "/",

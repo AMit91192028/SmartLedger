@@ -22,7 +22,7 @@ export default function Header({ onMenuClick }) {
         <span className="header-mobile-logo">
           <IndianRupee size={15} />
         </span>
-        <span className="header-mobile-title">SmartLedger</span>
+        <span className="header-mobile-title">AmitLedger</span>
       </div>
 
       <div className="header-spacer" />

@@ -24,7 +24,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      toast.success('Welcome back to SmartLedger!');
+      toast.success('Welcome back to AmitLedger!');
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed. Please check your credentials.');
@@ -40,7 +40,7 @@ export default function LoginPage() {
           <div className="auth-logo">
             <IndianRupee size={24} />
           </div>
-          <h1 className="auth-title">Sign in to SmartLedger</h1>
+          <h1 className="auth-title">Sign in to AmitLedger</h1>
           <p className="auth-subtitle">
             Track funds, investments, UPI payments, and bills in one place
           </p>

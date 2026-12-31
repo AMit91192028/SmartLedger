@@ -33,7 +33,7 @@ const BillPreview = forwardRef(function BillPreview({ bill }, ref) {
       <div className="bill-paper-header">
         <div>
           <div className="bill-brand-row">
-            <span className="bill-brand">SmartLedger</span>
+            <span className="bill-brand">AmitLedger</span>
             <span className="bill-verified-pill">
               <ShieldCheck size={13} />
               <span>Verified Statement</span>
@@ -189,7 +189,7 @@ const BillPreview = forwardRef(function BillPreview({ bill }, ref) {
       )}
 
       <div className="bill-paper-footer">
-        <span>Electronically generated via SmartLedger • Amounts verified in INR (₹)</span>
+        <span>Electronically generated via AmitLedger • Amounts verified in INR (₹)</span>
         <span>Statement ID: {bill.billNumber}</span>
       </div>
     </div>

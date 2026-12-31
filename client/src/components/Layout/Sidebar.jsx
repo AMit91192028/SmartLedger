@@ -38,7 +38,7 @@ export default function Sidebar({ open, onClose }) {
             <IndianRupee size={20} />
           </div>
           <div>
-            <div className="sidebar-title">SmartLedger</div>
+            <div className="sidebar-title">AmitLedger</div>
             <div className="sidebar-tagline">Expense & Investment</div>
           </div>
           <button

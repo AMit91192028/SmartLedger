@@ -49,7 +49,7 @@ export default function RegisterPage() {
           <div className="auth-logo">
             <IndianRupee size={24} />
           </div>
-          <h1 className="auth-title">Create SmartLedger Account</h1>
+          <h1 className="auth-title">Create AmitLedger Account</h1>
           <p className="auth-subtitle">Start managing your finances with precision</p>
         </div>
 
